@@ -1,0 +1,37 @@
+{
+  "name": { "ar": "علامة مثال", "en": "Sample Brand" },
+  "version": "1.0",
+  "languages": ["ar", "en"],
+  "tagline": { "ar": "اكتب وعد العلامة هنا.|*والأهم بين نجمتين.*", "en": "Write the brand promise here.|*The key part between stars.*" },
+  "footer": { "start": "علامة مثال", "end": "SAMPLE BRAND" },
+
+  "colors": [
+    { "as": "background", "name": { "ar": "رملي", "en": "Sand" }, "hex": "#F6F1E7", "role": { "ar": "الخلفية الأساسية", "en": "Main background" }, "usage": 60 },
+    { "as": "text", "name": { "ar": "أخضر داكن", "en": "Deep green" }, "hex": "#12302C", "role": { "ar": "النصوص والعناوين", "en": "Text and headlines" }, "usage": 28 },
+    { "as": "accent", "name": { "ar": "طيني", "en": "Clay" }, "hex": "#C8682A", "role": { "ar": "الجزء الأهم فقط", "en": "The key part only" }, "usage": 4 },
+    { "as": "surface", "name": { "ar": "رملي داكن", "en": "Dark sand" }, "hex": "#EAE1CF", "role": { "ar": "البطاقات والأسطح", "en": "Cards and surfaces" }, "usage": 8 }
+  ],
+
+  "logo": {
+    "onLight": "example/logo-on-light.svg",
+    "onDark": "example/logo-on-dark.svg",
+    "clearSpace": 0.5,
+    "minScreen": 120,
+    "minPrint": 25,
+    "do": [{ "ar": "استخدم الملف الأصلي كما هو", "en": "Use the original file as it is" }],
+    "dont": [{ "ar": "لا تُعد كتابة الاسم بخط آخر", "en": "Don't retype the name in another font" }]
+  },
+
+  "story": {
+    "paras": [{ "ar": "من أين بدأت العلامة، ولمن وُجدت؟ فقرتان أو ثلاث تكفي.", "en": "Where did the brand start, and who is it for? Two or three paragraphs are enough." }]
+  },
+
+  "guides": [
+    { "id": "voice", "title": { "ar": "النبرة", "en": "Voice" },
+      "items": [
+        { "ar": "من نخاطب؟", "en": "Who are we talking to?" },
+        { "ar": "كيف نتحدث؟", "en": "How do we sound?" },
+        { "ar": "ماذا لا نقول؟", "en": "What do we never say?" }
+      ] }
+  ]
+}

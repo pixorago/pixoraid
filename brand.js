@@ -122,6 +122,7 @@ window.BRAND = {
 
   // النسب مقاسة بالبكسل من صفحات الملف التعريفي الخالية من أعمال العملاء
   usageNote: { ar: "النسبة الفعلية في صفحات الملف التعريفي، دون صفحتي الفريق ودراسة الحالة. الأصفر 3% فقط، ولهذا يُرى أولاً.", en: "The real share across the company profile, leaving out the team and case study pages. Yellow is only 3%, which is why it is seen first." },
+  tintsNote: { ar: "درجات من الأبيض للنص على الأسود فقط، لا للخلفيات ولا للعناوين.", en: "Tints of white for text on black only, never for backgrounds or headlines." },
   // رماديات النص كما في المنشورات
   tints: [
     { hex: "#D6D6D6", role: { ar: "النص", en: "Body" } },
@@ -149,7 +150,7 @@ window.BRAND = {
   // أقسام نصية عامة: لكل عميل أقسامه. kind: ok | no | (فارغ = نقاط عادية)
   guides: [
     { id: "icons", title: { ar: "الأيقونات", en: "Icons" },
-      icons: { dir: "assets/icons/", names: ["cal", "check", "comment", "eye", "heart", "id", "image", "plane", "play", "plus", "post", "share", "shield", "star", "tag", "target", "user", "warn", "web"] },
+      icons: { dir: "assets/icons/", tones: [{ ar: "أصفر على أسود", en: "Yellow on black" }, { ar: "أسود على أصفر", en: "Black on yellow" }, { ar: "أبيض على رمادي", en: "White on gray" }], names: ["cal", "check", "comment", "eye", "heart", "id", "image", "plane", "play", "plus", "post", "share", "shield", "star", "tag", "target", "user", "warn", "web"] },
       items: [
         { ar: "شبكة 48×48، والخط الأساسي بسماكة 4.5، والتفاصيل الداخلية بين 3.5 و4", en: "48×48 grid, a 4.5 main stroke, and inner details between 3.5 and 4" },
         { ar: "العلامات المفردة أثقل لتوازن الباقي: علامة الصح 7، والزائد 6", en: "Single-stroke marks are heavier to balance the set: check 7, plus 6" },
@@ -183,7 +184,7 @@ window.BRAND = {
 
   // تشريح المنشور ومُنشئه: الإحداثيات بالبكسل على لوحة 1080×1350، مقاسة من منشورات Pixora
   post: {
-    w: 1080, h: 1350, margin: 97, headline: [84, 72], wordmark: "assets/wordmark.svg", name: "pixora-post",
+    w: 1080, h: 1350, margin: 97, headline: [84, 72], wordmarkWidth: 154, colors: { body: "#D6D6D6", secondary: "#9A9A9A", counter: "#7F7F7F", footer: "#707070" }, wordmark: "assets/wordmark.svg", name: "pixora-post",
     device: { src: "assets/social/post-02.webp", crop: [0, 740, 1080, 485] },
     text: { n: "02 / 09", label: "الهوية والتصميم", a: "ابنِ علامة", b: "يتعرّف عليها الناس.", en: "Build a brand people recognize.", body: "هويات بصرية وأنظمة تصميم تمنح عملك حضورًا متسقًا واحترافيًا في كل قناة." },
     parts: [
