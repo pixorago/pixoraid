@@ -117,6 +117,8 @@ section>.cards+.cards,section>.tiles+.cards{margin-top:1.25rem}
 .pre .cx{transform:scale(.1);clip-path:circle(50%)}
 .pre svg{opacity:0}
 .pre .tl{transform:translate(-20%,-60%);opacity:0}.pre .tr{transform:translate(20%,-60%);opacity:0}.pre .bl{transform:translate(-20%,60%);opacity:0}.pre .br{transform:translate(20%,60%);opacity:0}
+/* the chips start outside the diagram: do not let them widen a phone screen */
+section{overflow-x:clip}
 
 /* logo */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.25rem 1.25rem;margin-bottom:2.5rem}
