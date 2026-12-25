@@ -3,18 +3,27 @@
 قالب صفحة واحدة ثنائية اللغة (عربي/إنجليزي). **كل محتوى العميل في ملف واحد: `brand.js`**. لا يحتاج بناءً ولا مكتبات.
 
 ## لعميل جديد
-دليل بيكسورا وقالب العملاء يعملان بالمحرّك نفسه. لا تنسخ المستودع: أنشئ دليلًا مستقلًا من ملف بيانات واحد.
+دليل بيكسورا وقالب العملاء يعملان بالمحرّك نفسه. لا تنسخ المستودع: أنشئ دليلًا مستقلًا من مجلد بيانات واحد.
 
-1. انسخ `template/client.example.json` وضع بجانبه ملفات الشعار (وخطوط العميل إن وُجدت)، ثم عدّل البيانات.
-2. أنشئ الدليل في مجلد جديد خارج هذا المستودع:
+> هذا المستودع عام. لا ترفع إليه ملفات العملاء. المجلد `clients/` مستثنى من git لهذا السبب.
+
+1. انسخ المجلد الفارغ واملأه (الشرح والأسئلة التي ترسلها للعميل بداخله):
 
 ```bash
-python3 tools/new_client.py client.json ../client-brand-guide
+mkdir -p clients && cp -r template/starter clients/acme
+```
+
+2. أنشئ الدليل خارج هذا المستودع:
+
+```bash
+python3 tools/new_client.py clients/acme ../acme-brand-guide
 ```
 
 3. اقرأ أسطر `CHECK` التي تظهر: كل سطر منها قرار أو ملف ناقص.
 4. راجع `brand.js` في المجلد الجديد، فهو الملف الوحيد الذي يُعدَّل بعد ذلك.
-5. ارفع المجلد في مستودع خاص بالعميل، ثم Settings ← Pages ← Deploy from a branch ← `main` ← `/ (root)`.
+5. ارفع المجلد إلى مستودع خاص بالعميل. للنشر برابط بعد موافقته: Settings ← Pages ← Deploy from a branch ← `main` ← `/ (root)`.
+
+المثال الكامل المعبّأ: `template/client.example.json`.
 
 **المطلوب فقط:** الاسم، وثلاثة ألوان محدد دورها بـ `as`: `background` و`text` و`accent`. كل ما عداها اختياري، وما ينقص يختفي قسمه ولا يُملأ ببيانات بيكسورا.
 
@@ -40,6 +49,12 @@ python3 tools/new_client.py client.json ../client-brand-guide
 
 ```bash
 python3 tools/new_client.py --update ../client-brand-guide
+```
+
+لتصدير القالب وحده، بلا هوية بيكسورا، ليكون مستودعًا مستقلًا:
+
+```bash
+python3 tools/new_client.py --kit ../brand-guide-template
 ```
 
 ## ما الذي يتحكم به `brand.js`

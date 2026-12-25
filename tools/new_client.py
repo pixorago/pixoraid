@@ -2,6 +2,8 @@
 """Builds a complete, stand-alone brand guide for a client from one data file.
 
   python3 tools/new_client.py client.json ../client-brand-guide     create a guide
+  python3 tools/new_client.py clients/acme ../acme-brand-guide      the same, from a filled copy of template/starter
+  python3 tools/new_client.py --kit ../brand-guide-template         export the template alone, ready to be its own repository
   python3 tools/new_client.py --update ../client-brand-guide        bring an older guide up to the current page and tools
 
 Start from template/client.example.json. Paths inside the file are relative to it.
@@ -27,15 +29,39 @@ def copy_engine(dst):
     os.makedirs(os.path.join(dst, 'tools'), exist_ok=True)
     for f in ENGINE: shutil.copyfile(os.path.join(HERE, f), os.path.join(dst, f))
 
+def blank(v):
+    """Fields left empty in the starter count as not given."""
+    if isinstance(v, dict): v = {k: blank(x) for k, x in v.items()}; return {k: x for k, x in v.items() if x not in ('', None, {}, [])}
+    if isinstance(v, list): return [x for x in map(blank, v) if x not in ('', None, {}, [])]
+    return v.strip() if isinstance(v, str) else v
+
+def kit(dst):
+    if os.path.exists(dst) and os.listdir(dst): stop('%s already exists and is not empty' % dst)
+    copy_engine(dst)
+    shutil.copyfile(os.path.join(HERE, 'tools/new_client.py'), os.path.join(dst, 'tools/new_client.py'))
+    shutil.copytree(os.path.join(HERE, 'template'), os.path.join(dst, 'template'))
+    os.makedirs(os.path.join(dst, 'assets/fonts'))
+    for fam, ws in DEFAULT_FONTS.values():
+        for n in ws.values():
+            for e in ('woff2', 'ttf'): shutil.copyfile(os.path.join(HERE, 'assets/fonts/%s-%s.%s' % (fam, n, e)), os.path.join(dst, 'assets/fonts/%s-%s.%s' % (fam, n, e)))
+    shutil.copyfile(os.path.join(HERE, 'assets/fonts/LICENSE.txt'), os.path.join(dst, 'assets/fonts/LICENSE.txt'))
+    shutil.copyfile(os.path.join(HERE, 'template/README.md'), os.path.join(dst, 'README.md'))
+    open(os.path.join(dst, '.gitignore'), 'w').write('__pycache__/\n/clients/\n')
+    print('exported the template to ' + dst)
+
 def main():
     a = sys.argv[1:]
     if len(a) == 2 and a[0] == '--update':
         if not os.path.exists(os.path.join(a[1], 'brand.js')): stop('no brand.js in ' + a[1])
         copy_engine(a[1]); print('updated the page and tools in %s; brand.js and assets were not touched' % a[1]); return
+    if len(a) == 2 and a[0] == '--kit': return kit(a[1])
     if len(a) != 2 or a[0].startswith('-'): sys.exit(__doc__)
     cfg, dst = a
+    if os.path.isdir(cfg): cfg = os.path.join(cfg, 'client.json')
+    if not os.path.exists(cfg): stop('file not found: ' + cfg)
     try: c = json.load(open(cfg, encoding='utf-8'))
     except ValueError as x: stop('%s is not valid JSON: %s' % (cfg, x))
+    c = blank(c)
     base = os.path.dirname(os.path.abspath(cfg)); src = lambda p: os.path.join(base, p)
     if os.path.exists(dst) and os.listdir(dst): stop('%s already exists and is not empty. Choose a new folder, or use --update.' % dst)
     warn = []
@@ -46,8 +72,8 @@ def main():
     if not langs or set(langs) - {'ar', 'en'}: stop('"languages" must be "ar", "en", or both')
     cols = c.get('colors') or stop('"colors" is empty')
     for x in cols:
-        if not re.fullmatch(r'#[0-9A-Fa-f]{6}', x.get('hex', '')): stop('colour "%s" needs a hex like #1A2B3C' % (x.get('name'),))
-        x['hex'] = x['hex'].upper()
+        if not re.fullmatch(r'#[0-9A-Fa-f]{6}', x.get('hex', '')): stop('the "%s" colour needs a hex like #1A2B3C' % (x.get('as') or x.get('name')))
+        x['hex'] = x['hex'].upper(); x.setdefault('name', x['hex'])
     use = {x['as']: x['hex'] for x in cols if x.get('as')}
     for k in ('background', 'text', 'accent'):
         if k not in use: stop('one colour must have "as": "%s"' % k)
@@ -59,6 +85,9 @@ def main():
     if ratio(text, bg) < 4.5: warn.append('text on background is only %.1f:1; body text needs 4.5:1' % ratio(text, bg))
     if ratio(accent, bg) < 3: warn.append('the accent is hard to read on the background (%.1f:1), so highlighted words use the text colour. Set "accentText" for another colour' % ratio(accent, bg))
     lg = c.get('logo', {}); files = {}
+    for key, n in (('onDark', 'logo-on-dark'), ('onLight', 'logo-on-light'), ('wordmarkOnDark', 'wordmark-on-dark'), ('wordmarkOnLight', 'wordmark-on-light')):
+        if not lg.get(key):   # files with the starter's names are picked up on their own
+            lg.update({key: n + e for e in ('.png', '.svg') if os.path.exists(src(n + e))})
     for key, out in (('onDark', 'logo'), ('onLight', 'logo-dark'), ('wordmarkOnDark', 'wordmark'), ('wordmarkOnLight', 'wordmark-dark')):
         if lg.get(key):
             if not os.path.exists(src(lg[key])): stop('logo file not found: ' + lg[key])

@@ -1,0 +1,14 @@
+{
+  "name": { "ar": "", "en": "" },
+  "version": "1.0",
+  "languages": ["ar", "en"],
+  "tagline": { "ar": "", "en": "" },
+
+  "colors": [
+    { "as": "background", "name": { "ar": "", "en": "" }, "hex": "", "role": { "ar": "الخلفية الأساسية", "en": "Main background" } },
+    { "as": "text", "name": { "ar": "", "en": "" }, "hex": "", "role": { "ar": "النصوص والعناوين", "en": "Text and headlines" } },
+    { "as": "accent", "name": { "ar": "", "en": "" }, "hex": "", "role": { "ar": "الجزء الأهم فقط", "en": "The key part only" } }
+  ],
+
+  "logo": { "clearSpace": 0.5, "minScreen": 120, "minPrint": 25 }
+}
