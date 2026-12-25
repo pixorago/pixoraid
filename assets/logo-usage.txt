@@ -1,0 +1,9 @@
+شعار بيكسورا
+- svg للشاشات والويب، وpdf للطباعة، وpng لبرامج Word وPowerPoint.
+- المساحة الآمنة من كل جهة تساوي ارتفاع حرف X. الحد الأدنى للشعار الكامل: 150 بكسل أو 32 ملم عرضاً.
+- x-mark.svg: الـ X وحده لصورة الحساب وغلاف الملف التعريفي ومركز المحطات الأربع فقط.
+
+Pixora logo
+- svg for screens and web, pdf for print, png for Word and PowerPoint.
+- Clear space on every side equals the height of the X. Minimum for the full logo: 150 px or 32 mm wide.
+- x-mark.svg: the X alone, only for the account picture, the profile cover and the center of the four stations.

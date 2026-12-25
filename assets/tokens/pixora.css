@@ -1,0 +1,25 @@
+/* Pixora design tokens. Sizes are px on a 1080x1350 post canvas. */
+:root {
+  --pixora-yellow: #F4D13F;
+  --pixora-black: #141414;
+  --pixora-dark-gray: #202020;
+  --pixora-white: #FFFFFF;
+
+  /* text grays, on black only */
+  --pixora-text-body: #D6D6D6;
+  --pixora-text-secondary: #9A9A9A;
+  --pixora-text-counter: #7F7F7F;
+
+  --pixora-font-latin: "Poppins", sans-serif;
+  --pixora-font-arabic: "Cairo", sans-serif;
+
+  --pixora-headline: 800 84px/119px var(--pixora-font-arabic);
+  --pixora-label: 700 30px/1.5 var(--pixora-font-arabic);
+  --pixora-english: 600 28px/1.5 var(--pixora-font-latin);
+  --pixora-body: 500 31px/50px var(--pixora-font-arabic);
+
+  --pixora-margin: 97px;
+  --pixora-radius-card-min: 36px;
+  --pixora-radius-card-max: 52px;
+  --pixora-radius-chip: 999px;
+}

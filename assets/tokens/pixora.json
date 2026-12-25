@@ -1,0 +1,13 @@
+{
+  "color": { "yellow": "#F4D13F", "black": "#141414", "darkGray": "#202020", "white": "#FFFFFF" },
+  "textGray": { "body": "#D6D6D6", "secondary": "#9A9A9A", "counter": "#7F7F7F" },
+  "font": { "latin": "Poppins", "arabic": "Cairo" },
+  "canvas": { "width": 1080, "height": 1350, "margin": 97 },
+  "text": {
+    "headline": { "font": "Cairo", "weight": 800, "size": 84, "sizeLong": 72, "sizeClosing": 104, "lineHeight": 119 },
+    "label": { "font": "Cairo", "weight": 700, "size": 30 },
+    "english": { "font": "Poppins", "weight": 600, "size": 28 },
+    "body": { "font": "Cairo", "weight": 500, "size": 31, "lineHeight": 50 }
+  },
+  "radius": { "cardMin": 36, "cardMax": 52, "chip": 999 }
+}

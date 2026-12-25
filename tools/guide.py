@@ -7,12 +7,12 @@ Usage (run from the repo root):
   python3 tools/guide.py images SRC_DIR assets/gallery [--max 1400] [--quality 82]
   python3 tools/guide.py pdf    file.pdf assets/applications [--dpi 110] [--prefix page]
   python3 tools/guide.py colors "#F4D13F" "#141414"
-  python3 tools/guide.py pack   [--icon-color "#F4D13F"]
+  python3 tools/guide.py pack   
   python3 tools/guide.py check
 
 Needs Python 3. `images` and `pdf` need Pillow; `pdf` also needs `pdftoppm` (poppler).
 """
-import argparse, glob, os, re, subprocess, sys, zipfile
+import argparse, glob, hashlib, json, os, re, subprocess, sys, zipfile
 
 # ---------------------------------------------------------------- SVG geometry
 def _tokens(d):
@@ -202,28 +202,53 @@ def cmd_colors(a):
 
 # ---------------------------------------------------------------- pack
 def _zip(path, entries):
+    if not path: return
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
         for arc, src in entries:
             z.write(src, arc) if not src.startswith('::') else z.writestr(arc, src[2:])
     print('wrote %s (%d files, %d KB)' % (path, len(entries), os.path.getsize(path)//1024))
 
+LOGO_NAMES = {'logo': 'logo-for-dark-backgrounds', 'logo-dark': 'logo-for-light-backgrounds',
+              'wordmark': 'wordmark-for-dark-backgrounds', 'wordmark-dark': 'wordmark-for-light-backgrounds'}
+
+def _linked(kind, fallback):
+    """Output path for a pack: the matching zip that brand.js links to, so the page and the packs never drift."""
+    if os.path.exists('brand.js'):
+        for h in re.findall(r'href"?\s*:\s*"([^"]+\.zip)"', open('brand.js', encoding='utf-8').read()):
+            if kind in os.path.basename(h): return h
+        return None   # brand.js does not offer this pack (for example, fonts whose licence forbids sharing)
+    return 'assets/downloads/' + fallback
+
 def cmd_pack(a):
-    logos = sorted(set(glob.glob('assets/logo*.svg') + glob.glob('assets/logo*.png') + glob.glob('assets/x-mark.svg')))
-    if logos: _zip('assets/downloads/logo-pack.zip', [(os.path.basename(f), f) for f in logos])
-    fonts = sorted(sum((glob.glob('assets/fonts/*.' + e) for e in ('ttf', 'otf', 'woff2')), []))
-    if fonts: _zip('assets/downloads/fonts.zip', [('fonts/' + os.path.basename(f), f) for f in fonts] +
-                   ([('fonts/LICENSE.txt', 'assets/fonts/LICENSE.txt')] if os.path.exists('assets/fonts/LICENSE.txt') else []))
-    icons = sorted(f for f in glob.glob('assets/icons/*.svg'))
+    names = LOGO_NAMES
+    logos = []
+    for f in sorted(glob.glob('assets/logo*.*') + glob.glob('assets/wordmark*.*') + glob.glob('assets/x-mark.svg') + glob.glob('assets/exports/*.*')):
+        n, ext = os.path.splitext(os.path.basename(f))
+        if ext in ('.svg', '.png', '.pdf'): logos.append(('%s/%s%s' % (ext[1:], names.get(n, n), ext), f))
+    if logos and os.path.exists('assets/logo-usage.txt'): logos.append(('README.txt', 'assets/logo-usage.txt'))
+    if logos: _zip(_linked('logo', 'logo-pack.zip'), logos)
+    fonts = sorted(glob.glob('assets/fonts/*.ttf') + glob.glob('assets/fonts/*.otf')) or sorted(glob.glob('assets/fonts/*.woff2'))
+    if fonts:
+        lic = 'assets/fonts/LICENSE.txt'
+        if not os.path.exists(lic): print('WARNING  no %s: the font pack ships without a licence' % lic)
+        _zip(_linked('font', 'fonts.zip'), [('fonts/' + os.path.basename(f), f) for f in fonts] +
+             ([('fonts/LICENSE.txt', lic)] if os.path.exists(lic) else []))
+    icons = sorted(glob.glob('assets/icons/*.svg'))
     if icons:
+        js = open('brand.js', encoding='utf-8').read()
+        th = {k: re.search(r'\b%s["\']?\s*:\s*"(#[0-9A-Fa-f]{6})"' % k, js[js.index('theme'):]).group(1) for k in ('text', 'accent', 'onAccent')}
+        tone = lambda h: 'white' if sum(int(h[i:i+2], 16) for i in (1, 3, 5)) > 382 else 'black'
         ent = []
         for f in icons:
             n = os.path.basename(f)[:-4]; t = open(f, encoding='utf-8').read()
             ent += [('icons/%s.svg' % n, f),
-                    ('icons/%s_white.svg' % n, '::' + t.replace(a.icon_color, '#FFFFFF')),
-                    ('icons/%s_black.svg' % n, '::' + t.replace(a.icon_color, '#141414'))]
-        _zip('assets/downloads/icons.zip', ent)
-    if not (logos or fonts or icons): print('Nothing to pack yet: add files to assets/ first.')
+                    ('icons/%s_%s.svg' % (n, tone(th['text'])), '::' + t.replace(th['accent'], th['text']))]
+            if tone(th['onAccent']) != tone(th['text']): ent.append(('icons/%s_%s.svg' % (n, tone(th['onAccent'])), '::' + t.replace(th['accent'], th['onAccent'])))
+        _zip(_linked('icon', 'icons.zip'), ent)
+    tokens = sorted(glob.glob('assets/tokens/*.*'))
+    if tokens: _zip(_linked('token', 'tokens.zip'), [(os.path.basename(f), f) for f in tokens])
+    if not (logos or fonts or icons or tokens): print('Nothing to pack yet: add files to assets/ first.')
 
 # ---------------------------------------------------------------- check
 def cmd_check(a):
@@ -231,15 +256,42 @@ def cmd_check(a):
     for js in ('brand.js', 'team.js'):
         if not os.path.exists(js): continue
         txt = open(js, encoding='utf-8').read()
-        txt = re.sub(r'/\*.*?\*/', '', txt, flags=re.S); txt = re.sub(r'(?m)^\s*//.*$', '', txt)
-        refs = set(re.findall(r'(?:src|file|href|mark|hero)\s*:\s*"([^"]+)"', txt)) | set(re.findall(r'dir\s*:\s*"([^"]+)"', txt))
+        txt = re.sub(r'/\*.*?\*/', '', txt, flags=re.S); txt = re.sub(r'(?m)^\s*//.*$', '', txt); txt = re.sub(r'"(\w+)"\s*:', r'\1:', txt)
+        refs = set(re.findall(r'(?:src|file|href|mark|hero|wordmark|SVG|PNG|PDF)\s*:\s*"([^"]+)"', txt)) | set(re.findall(r'dir\s*:\s*"([^"]+)"', txt))
         for names in re.findall(r'names\s*:\s*\[([^\]]*)\]', txt):
             d = re.search(r'dir\s*:\s*"([^"]+)"', txt)
             for n in re.findall(r'"([^"]+)"', names): refs.add((d.group(1) if d else 'assets/icons/') + n + '.svg')
         for r in sorted(refs):
             if r.startswith(('http', '#', 'mailto')) or r.endswith('/'): continue
+            if not os.path.exists(r) and re.search(r'pending\s*:\s*true', txt) and r.startswith('assets/logo.'):
+                print('WAITING  %s  (the client has not delivered the logo; the name is shown as text)' % r); continue
             if not os.path.exists(r): print('MISSING  %s  (in %s)' % (r, js)); bad += 1
-    print('check passed: every referenced file exists' if not bad else '\n%d missing file(s)' % bad)
+    # packs must hold the current source files
+    for z, pat in ((_linked('font', 'fonts.zip'), 'assets/fonts/*.ttf'), (_linked('icon', 'icons.zip'), 'assets/icons/*.svg'), (_linked('token', 'tokens.zip'), 'assets/tokens/*')):
+        if not z or not os.path.exists(z): continue
+        with zipfile.ZipFile(z) as zf:
+            have = {os.path.basename(n): zf.read(n) for n in zf.namelist()}
+        for f in sorted(glob.glob(pat)):
+            if have.get(os.path.basename(f)) != open(f, 'rb').read(): print('STALE    %s in %s (run: guide.py pack)' % (os.path.basename(f), z)); bad += 1
+    # the logo pack, and the PNG/PDF exports, must come from the current SVGs
+    z = _linked('logo', 'logo-pack.zip')
+    if z and os.path.exists(z):
+        with zipfile.ZipFile(z) as zf:
+            have = {n: zf.read(n) for n in zf.namelist()}
+        for f in sorted(glob.glob('assets/logo*.svg') + glob.glob('assets/wordmark*.svg') + glob.glob('assets/x-mark.svg') + glob.glob('assets/exports/*.p*')):
+            n, ext = os.path.splitext(os.path.basename(f))
+            if have.get('%s/%s%s' % (ext[1:], LOGO_NAMES.get(n, n), ext)) != open(f, 'rb').read():
+                print('STALE    %s in %s (run: guide.py pack)' % (f, z)); bad += 1
+    if os.path.exists('assets/exports/source.json'):
+        for n, h in json.load(open('assets/exports/source.json')).items():
+            if not os.path.exists('assets/%s.svg' % n) or hashlib.sha256(open('assets/%s.svg' % n, 'rb').read()).hexdigest() != h:
+                print('STALE    PNG/PDF of %s.svg (run: node tools/export-logos.js)' % n); bad += 1
+    # every brand colour must also be in the tokens
+    tok = ''.join(open(f, encoding='utf-8').read().upper() for f in glob.glob('assets/tokens/*'))
+    if tok and os.path.exists('brand.js'):
+        for h in sorted(set(re.findall(r'\bhex"?\s*:\s*"(#[0-9A-Fa-f]{6})"', open('brand.js', encoding='utf-8').read()))):
+            if h.upper() not in tok: print('TOKENS   %s is in brand.js but not in assets/tokens' % h); bad += 1
+    print('check passed: files, packs and tokens agree' if not bad else '\n%d problem(s)' % bad)
     sys.exit(1 if bad else 0)
 
 def main():
@@ -254,7 +306,7 @@ def main():
     x = s.add_parser('pdf'); x.add_argument('pdf'); x.add_argument('out'); x.add_argument('--dpi', type=int, default=110)
     x.add_argument('--prefix', default='page'); x.set_defaults(f=cmd_pdf)
     x = s.add_parser('colors'); x.add_argument('hex', nargs='+'); x.set_defaults(f=cmd_colors)
-    x = s.add_parser('pack'); x.add_argument('--icon-color', default='#F4D13F'); x.set_defaults(f=cmd_pack)
+    x = s.add_parser('pack'); x.set_defaults(f=cmd_pack)
     x = s.add_parser('check'); x.set_defaults(f=cmd_check)
     a = p.parse_args(); a.f(a)
 
